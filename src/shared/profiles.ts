@@ -1,0 +1,186 @@
+/**
+ * Browser profile pool for consistent navigator, header, and screen spoofing.
+ */
+import type { BrowserProfile, PRNG } from './types';
+
+export const BROWSER_PROFILES: readonly BrowserProfile[] = [
+  {
+    userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:128.0) Gecko/20100101 Firefox/128.0',
+    platform: 'Win32',
+    appVersion: '5.0 (Windows)',
+    oscpu: 'Windows NT 10.0; Win64; x64',
+    brands: [
+      { brand: 'Not)A;Brand', version: '99' },
+      { brand: 'Firefox', version: '128' },
+    ],
+    uaPlatform: 'Windows',
+    mobile: false,
+    acceptLanguage: 'en-US,en;q=0.5',
+    languages: ['en-US', 'en'],
+    screenWidth: 1920,
+    screenHeight: 1080,
+    devicePixelRatio: 1,
+  },
+  {
+    userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:129.0) Gecko/20100101 Firefox/129.0',
+    platform: 'Win32',
+    appVersion: '5.0 (Windows)',
+    oscpu: 'Windows NT 10.0; Win64; x64',
+    brands: [
+      { brand: 'Not)A;Brand', version: '99' },
+      { brand: 'Firefox', version: '129' },
+    ],
+    uaPlatform: 'Windows',
+    mobile: false,
+    acceptLanguage: 'en-US,en;q=0.5',
+    languages: ['en-US', 'en'],
+    screenWidth: 2560,
+    screenHeight: 1440,
+    devicePixelRatio: 1.25,
+  },
+  {
+    userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:130.0) Gecko/20100101 Firefox/130.0',
+    platform: 'Win32',
+    appVersion: '5.0 (Windows)',
+    oscpu: 'Windows NT 10.0; Win64; x64',
+    brands: [
+      { brand: 'Not)A;Brand', version: '99' },
+      { brand: 'Firefox', version: '130' },
+    ],
+    uaPlatform: 'Windows',
+    mobile: false,
+    acceptLanguage: 'en-GB,en;q=0.5',
+    languages: ['en-GB', 'en'],
+    screenWidth: 1536,
+    screenHeight: 864,
+    devicePixelRatio: 1.25,
+  },
+  {
+    userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:131.0) Gecko/20100101 Firefox/131.0',
+    platform: 'Win32',
+    appVersion: '5.0 (Windows)',
+    oscpu: 'Windows NT 10.0; Win64; x64',
+    brands: [
+      { brand: 'Not)A;Brand', version: '99' },
+      { brand: 'Firefox', version: '131' },
+    ],
+    uaPlatform: 'Windows',
+    mobile: false,
+    acceptLanguage: 'en-US,en;q=0.5',
+    languages: ['en-US', 'en'],
+    screenWidth: 1366,
+    screenHeight: 768,
+    devicePixelRatio: 1,
+  },
+  {
+    userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:128.0) Gecko/20100101 Firefox/128.0',
+    platform: 'MacIntel',
+    appVersion: '5.0 (Macintosh)',
+    oscpu: 'Intel Mac OS X 10.15',
+    brands: [
+      { brand: 'Not)A;Brand', version: '99' },
+      { brand: 'Firefox', version: '128' },
+    ],
+    uaPlatform: 'macOS',
+    mobile: false,
+    acceptLanguage: 'en-US,en;q=0.5',
+    languages: ['en-US', 'en'],
+    screenWidth: 1440,
+    screenHeight: 900,
+    devicePixelRatio: 2,
+  },
+  {
+    userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:130.0) Gecko/20100101 Firefox/130.0',
+    platform: 'MacIntel',
+    appVersion: '5.0 (Macintosh)',
+    oscpu: 'Intel Mac OS X 10.15',
+    brands: [
+      { brand: 'Not)A;Brand', version: '99' },
+      { brand: 'Firefox', version: '130' },
+    ],
+    uaPlatform: 'macOS',
+    mobile: false,
+    acceptLanguage: 'en-US,en;q=0.5',
+    languages: ['en-US', 'en'],
+    screenWidth: 2560,
+    screenHeight: 1440,
+    devicePixelRatio: 2,
+  },
+  {
+    userAgent: 'Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0',
+    platform: 'Linux x86_64',
+    appVersion: '5.0 (X11)',
+    oscpu: 'Linux x86_64',
+    brands: [
+      { brand: 'Not)A;Brand', version: '99' },
+      { brand: 'Firefox', version: '128' },
+    ],
+    uaPlatform: 'Linux',
+    mobile: false,
+    acceptLanguage: 'en-US,en;q=0.5',
+    languages: ['en-US', 'en'],
+    screenWidth: 1920,
+    screenHeight: 1080,
+    devicePixelRatio: 1,
+  },
+  {
+    userAgent: 'Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:129.0) Gecko/20100101 Firefox/129.0',
+    platform: 'Linux x86_64',
+    appVersion: '5.0 (X11)',
+    oscpu: 'Linux x86_64',
+    brands: [
+      { brand: 'Not)A;Brand', version: '99' },
+      { brand: 'Firefox', version: '129' },
+    ],
+    uaPlatform: 'Linux',
+    mobile: false,
+    acceptLanguage: 'en-US,en;q=0.5',
+    languages: ['en-US', 'en'],
+    screenWidth: 1920,
+    screenHeight: 1080,
+    devicePixelRatio: 1.5,
+  },
+  {
+    userAgent: 'Mozilla/5.0 (X11; Linux x86_64; rv:131.0) Gecko/20100101 Firefox/131.0',
+    platform: 'Linux x86_64',
+    appVersion: '5.0 (X11)',
+    oscpu: 'Linux x86_64',
+    brands: [
+      { brand: 'Not)A;Brand', version: '99' },
+      { brand: 'Firefox', version: '131' },
+    ],
+    uaPlatform: 'Linux',
+    mobile: false,
+    acceptLanguage: 'en-GB,en;q=0.5',
+    languages: ['en-GB', 'en'],
+    screenWidth: 2560,
+    screenHeight: 1440,
+    devicePixelRatio: 1,
+  },
+  {
+    userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:128.0) Gecko/20100101 Firefox/128.0',
+    platform: 'Win32',
+    appVersion: '5.0 (Windows)',
+    oscpu: 'Windows NT 10.0; Win64; x64',
+    brands: [
+      { brand: 'Not)A;Brand', version: '99' },
+      { brand: 'Firefox', version: '128' },
+    ],
+    uaPlatform: 'Windows',
+    mobile: false,
+    acceptLanguage: 'en-US,en;q=0.5',
+    languages: ['en-US', 'en'],
+    screenWidth: 1920,
+    screenHeight: 1080,
+    devicePixelRatio: 1.5,
+  },
+];
+
+/**
+ * Deterministically pick a coherent profile using a PRNG.
+ * Creates a fresh sub-seed so picking the profile never perturbs the caller's stream.
+ */
+export function pickProfile(prng: PRNG): BrowserProfile {
+  const profileRng = prng.subSeed('profile');
+  return profileRng.pick(BROWSER_PROFILES);
+}

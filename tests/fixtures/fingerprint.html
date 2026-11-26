@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Farble Test Harness</title>
+</head>
+<body>
+  <canvas id="c" width="120" height="40"></canvas>
+  <canvas id="gl" width="64" height="64"></canvas>
+  <div id="font-probe" style="font-family: 'Arial', sans-serif; font-size: 16px;">Farble Font Probe Text</div>
+  <script>
+    async function sha256(str) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function collectFingerprint() {
+      // 1. Canvas
+      const c = document.getElementById('c');
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#f60';
+      ctx.fillRect(10, 10, 80, 20);
+      ctx.fillStyle = '#069';
+      ctx.font = '14px sans-serif';
+      ctx.fillText('FarbleTest123', 14, 24);
+      const canvasHash = await sha256(c.toDataURL());
+
+      // 2. WebGL
+      let webglHash = 'unsupported';
+      const glCanvas = document.getElementById('gl');
+      const gl = glCanvas.getContext('webgl');
+      if (gl) {
+        gl.clearColor(0.2, 0.4, 0.6, 1.0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        const px = new Uint8Array(64 * 64 * 4);
+        gl.readPixels(0, 0, 64, 64, gl.RGBA, gl.UNSIGNED_BYTE, px);
+        const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+        const vendor = dbg ? gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL) : 'blocked';
+        const exts = (gl.getSupportedExtensions() || []).join(',');
+        webglHash = await sha256(Array.from(px.slice(0, 256)).join(',') + '|' + vendor + '|' + exts);
+      }
+
+      // 3. Audio
+      let audioHash = 'unsupported';
+      if (typeof OfflineAudioContext !== 'undefined') {
+        const oac = new OfflineAudioContext(1, 2048, 44100);
+        const osc = oac.createOscillator();
+        osc.type = 'triangle';
+        osc.frequency.value = 1000;
+        osc.connect(oac.destination);
+        osc.start(0);
+        const rendered = await oac.startRendering();
+        const samples = rendered.getChannelData(0);
+        audioHash = await sha256(Array.from(samples.slice(0, 512)).map(x => x.toFixed(10)).join(','));
+      }
+
+      // 4. toString native checks
+      const nativeChecks = {
+        toDataURL: Function.prototype.toString.call(HTMLCanvasElement.prototype.toDataURL).includes('[native code]'),
+        getImageData: Function.prototype.toString.call(CanvasRenderingContext2D.prototype.getImageData).includes('[native code]'),
+        toStringSelf: Function.prototype.toString.toString().includes('[native code]'),
+      };
+
+      // 5. Iframe test
+      const iframe = document.createElement('iframe');
+      document.body.appendChild(iframe);
+      const ic = iframe.contentDocument.createElement('canvas');
+      ic.width = 120; ic.height = 40;
+      const ictx = ic.getContext('2d');
+      ictx.fillStyle = '#f60';
+      ictx.fillRect(10, 10, 80, 20);
+      ictx.fillStyle = '#069';
+      ictx.font = '14px sans-serif';
+      ictx.fillText('FarbleTest123', 14, 24);
+      const iframeCanvasHash = await sha256(ic.toDataURL());
+
+      // 6. Worker test
+      let workerHardwareConcurrency = null;
+      if (typeof Worker !== 'undefined') {
+        const wCode = 'self.postMessage({ hwc: navigator.hardwareConcurrency, native: Function.prototype.toString.call(performance.now).includes("[native code]") });';
+        const wUrl = URL.createObjectURL(new Blob([wCode], { type: 'application/javascript' }));
+        workerHardwareConcurrency = await new Promise((resolve) => {
+          const w = new Worker(wUrl);
+          w.onmessage = (e) => { w.terminate(); resolve(e.data); };
+          w.onerror = () => resolve(null);
+        });
+      }
+
+      return {
+        canvasHash,
+        webglHash,
+        audioHash,
+        nativeChecks,
+        iframeCanvasHash,
+        hardwareConcurrency: navigator.hardwareConcurrency,
+        worker: workerHardwareConcurrency,
+      };
+    }
+
+    window.__runFarbleCheck = collectFingerprint;
+  </script>
+</body>
+</html>

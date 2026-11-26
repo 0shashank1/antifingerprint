@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=400">
+<title>Farble</title>
+<style>
+  :root {
+    --primary: #4A90D9;
+    --success: #27AE60;
+    --warning: #F39C12;
+    --off: #95A5A6;
+    --danger: #E74C3C;
+    --bg: #FFFFFF;
+    --bg-secondary: #F5F6FA;
+    --text: #333333;
+    --text-secondary: #666666;
+    --border: #E0E0E0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #2D2D2D;
+      --bg-secondary: #383838;
+      --text: #E0E0E0;
+      --text-secondary: #AAAAAA;
+      --border: #444444;
+    }
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    width: 400px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .header {
+    display: flex; align-items: center; gap: 10px;
+    padding: 14px 16px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .shield {
+    width: 36px; height: 36px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 8px; font-size: 20px; flex-shrink: 0;
+  }
+  .shield.off { background: var(--off); color: #fff; }
+  .shield.standard { background: var(--primary); color: #fff; }
+  .shield.strict { background: var(--success); color: #fff; }
+  .header-info { flex: 1; min-width: 0; }
+  .header-info h1 { font-size: 15px; font-weight: 600; }
+  .header-info .hostname {
+    font-size: 12px; color: var(--text-secondary);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .rfp-banner {
+    display: none;
+    padding: 8px 16px;
+    background: #FEF3E2;
+    border-bottom: 1px solid var(--warning);
+    color: #8A6D3B;
+    font-size: 11px;
+  }
+  @media (prefers-color-scheme: dark) {
+    .rfp-banner { background: #3D3222; color: #F0C674; border-color: #6B5A2E; }
+  }
+  .rfp-banner.visible { display: block; }
+  .level-bar {
+    display: flex; gap: 4px; padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .level-btn {
+    flex: 1; padding: 7px 0; border: 1.5px solid var(--border);
+    border-radius: 6px; background: transparent; color: var(--text-secondary);
+    font-size: 12px; font-weight: 600; cursor: pointer; text-align: center;
+  }
+  .level-btn:hover { border-color: var(--primary); color: var(--text); }
+  .level-btn.active-off { background: var(--off); color: #fff; border-color: var(--off); }
+  .level-btn.active-standard { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .level-btn.active-strict { background: var(--success); color: #fff; border-color: var(--success); }
+  .section { padding: 10px 16px; border-bottom: 1px solid var(--border); }
+  .section-title {
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+    color: var(--text-secondary); letter-spacing: 0.5px; margin-bottom: 6px;
+    display: flex; justify-content: space-between;
+  }
+  .stats-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+    max-height: 110px; overflow-y: auto;
+  }
+  .stat-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 4px 8px; background: var(--bg-secondary); border-radius: 5px; font-size: 11px;
+  }
+  .stat-item .api-name {
+    font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 125px;
+  }
+  .stat-item .api-count {
+    font-weight: 700; font-size: 11px; background: var(--primary); color: #fff;
+    padding: 1px 6px; border-radius: 10px; min-width: 20px; text-align: center;
+  }
+  .module-list {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+    max-height: 185px; overflow-y: auto;
+  }
+  .module-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 5px 8px; background: var(--bg-secondary); border-radius: 5px;
+  }
+  .module-row .module-name { font-size: 11px; font-weight: 500; }
+  .toggle { position: relative; width: 32px; height: 18px; cursor: pointer; flex-shrink: 0; }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+  .toggle .slider {
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    background: var(--border); border-radius: 9px; transition: background 0.2s;
+  }
+  .toggle .slider::before {
+    content: ''; position: absolute; width: 14px; height: 14px; left: 2px; top: 2px;
+    background: #fff; border-radius: 50%; transition: transform 0.2s;
+  }
+  .toggle input:checked + .slider { background: var(--primary); }
+  .toggle input:checked + .slider::before { transform: translateX(14px); }
+  .actions { display: flex; gap: 6px; padding: 10px 16px; border-bottom: 1px solid var(--border); }
+  .btn {
+    flex: 1; padding: 8px 6px; border: none; border-radius: 6px;
+    font-size: 12px; font-weight: 600; cursor: pointer; text-align: center;
+  }
+  .btn:hover { opacity: 0.85; }
+  .btn-identity { background: var(--primary); color: #fff; }
+  .btn-report { background: var(--bg-secondary); color: var(--text); border: 1px solid var(--border); }
+  .footer { display: flex; justify-content: center; padding: 8px 16px; }
+  .footer a { color: var(--primary); text-decoration: none; font-size: 11px; font-weight: 500; }
+  .footer a:hover { text-decoration: underline; }
+  .no-stats { grid-column: 1 / -1; text-align: center; color: var(--text-secondary); font-size: 12px; padding: 6px 0; }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div class="shield standard" id="shield">🛡️</div>
+    <div class="header-info">
+      <h1>Farble</h1>
+      <div class="hostname" id="hostname">—</div>
+    </div>
+  </div>
+
+  <div class="rfp-banner" id="rfp-banner">
+    ⚠️ <strong>privacy.resistFingerprinting</strong> is enabled in Firefox and may conflict with Farble.
+  </div>
+
+  <div class="level-bar">
+    <button class="level-btn" data-level="off">Off</button>
+    <button class="level-btn" data-level="standard">Standard</button>
+    <button class="level-btn" data-level="strict">Strict</button>
+  </div>
+
+  <div class="section">
+    <div class="section-title">
+      <span>Farbled API Calls</span>
+      <span id="total-count">0</span>
+    </div>
+    <div class="stats-grid" id="stats-grid">
+      <div class="no-stats">No API calls farbled yet</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span>Per-Site Modules</span></div>
+    <div class="module-list" id="module-list"></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-identity" id="btn-new-identity">🔄 New Identity</button>
+    <button class="btn btn-report" id="btn-report">⚠️ Disable / Report</button>
+  </div>
+
+  <div class="footer">
+    <a href="#" id="open-options">⚙️ Extension Settings</a>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+{
+  "manifest_version": 2,
+  "name": "Farble — Fingerprint Randomization",
+  "version": "1.0.0",
+  "description": "Replicates Brave's fingerprint randomization (farbling): per-session, per-site deterministic noise across Canvas, WebGL, Audio, Navigator, Fonts, Timing, and WebRTC.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "96": "icons/icon-96.png",
+    "128": "icons/icon-128.png"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "farble@antifingerprint.org",
+      "strict_min_version": "128.0",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
+    }
+  },
+  "permissions": [
+    "storage",
+    "webRequest",
+    "webRequestBlocking",
+    "webNavigation",
+    "privacy",
+    "notifications",
+    "<all_urls>"
+  ],
+  "background": {
+    "scripts": ["background/index.js"]
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content/bridge.js"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_about_blank": true
+    }
+  ],
+  "web_accessible_resources": [
+    "content/main-world.js"
+  ],
+  "browser_action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "Farble",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "48": "icons/icon-48.png"
+    }
+  },
+  "options_ui": {
+    "page": "options/options.html",
+    "open_in_tab": true
+  }
+}
